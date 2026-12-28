@@ -1,2 +1,10 @@
 .venv
 .env
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+/database/seed.py
+AGENTS.md
+CONTEXT.md
+__pycache__
