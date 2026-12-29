@@ -1,4 +1,13 @@
-from agent.groq_client import ask_model
+from agent.langchain_client import ask_model
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+
+prompt = ChatPromptTemplate.from_messages(
+  [
+    ("system", "{instructions}"),
+    MessagesPlaceholder(variable_name="history"),
+    ("human", "{message}"),
+  ]
+)
 
 def create_agent(instructions: str, max_history: int = 20) -> dict:
   return {
@@ -15,17 +24,11 @@ def rotate_history(agent: dict) -> None:
     history[:] = history[-max_history:]
 
 def converse(agent: dict, message: str) -> str:
-  messages = [
-    {
-      "role": "system",
-      "content": agent["instructions"],
-    },
-    *agent["history"],
-    {
-      "role": "user",
-      "content": message,
-    },
-  ]
+  messages = prompt.format_messages(
+    instructions=agent["instructions"],
+    history=agent["history"],
+    message=message,
+  )
 
   answer = ask_model(messages)
 
